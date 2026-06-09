@@ -24,7 +24,7 @@
 
         .grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 20px;
         }
 
@@ -170,8 +170,9 @@ $types = [
 </div>
 
 <div class="title">{{ $p->productName }}</div>
-<div class="price">RM {{ $p->productPrice }}</div>
-<div class="desc">{{ $p->productDesc }}</div>
+<div class="price">
+    har 哈嘎 ga  🌸 <br> <span class="masked-price" data-price="{{ $p->productPrice }}"></span>
+</div><div class="desc">{{ $p->productDesc }}</div>
 
 </a>
 </div>
@@ -180,10 +181,11 @@ $types = [
     <a href="/edit/{{ $p->id }}">Edit</a>
 </div>
 
-<button id=showdetails onclick="window.location='/product/{{ $p->id }}'">
+<!--<button id=showdetails onclick="window.location='/product/{{ $p->id }}'">
     More Details
 </button>
 
+-->
 </div>
 @endforeach
 
@@ -191,7 +193,35 @@ $types = [
 </div>
 
 <script>
+function maskPrice(price) {
+    let str = price.toString();
 
+    let parts = str.split(".");
+    let intPart = parts[0];
+    let decimalPart = parts[1];
+
+    // 只保留第一个数字，其余变 x
+    let maskedInt = intPart[0] + "x".repeat(intPart.length - 1);
+
+    if (!decimalPart || decimalPart === "00") {
+        return numberToEmoji(maskedInt);
+    }
+
+    return numberToEmoji(maskedInt + "." + decimalPart);
+}
+const isAdmin = window.location.search.includes("admin=1");
+
+document.querySelectorAll(".masked-price").forEach(el => {
+    let price = el.getAttribute("data-price");
+
+    if (isAdmin) {
+        // 👉 admin 看到真实价格
+        el.innerText = price;
+    } else {
+        // 👉 普通用户看到 mask
+        el.innerText = maskPrice(price);
+    }
+});
 // show admin button
 if (window.location.search.includes("admin=1")) {
     document.querySelectorAll(".adminTag").forEach(tag => {
@@ -270,7 +300,22 @@ document.querySelectorAll(".card").forEach(card => {
         showSlide(index);
     }, 2000);
 });
+function numberToEmoji(str) {
+    const map = {
+        "0": "0️⃣",
+        "1": "1️⃣",
+        "2": "2️⃣",
+        "3": "3️⃣",
+        "4": "4️⃣",
+        "5": "5️⃣",
+        "6": "6️⃣",
+        "7": "7️⃣",
+        "8": "8️⃣",
+        "9": "9️⃣"
+    };
 
+    return str.replace(/[0-9]/g, d => map[d]);
+}
 </script>
 
 </body>
